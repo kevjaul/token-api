@@ -116,8 +116,14 @@ router.post('/register', async (req, res) => {
     });
     await newApp.save();
     const interval = ((newApp.token_regeneration_time.days * 24 + newApp.token_regeneration_time.hours) * 60 + newApp.token_regeneration_time.mins) * 60 * 1000;
+    let baseName = `regen-${newApp.name}`;
+    let jobName = baseName;
+    let index = 1;
+    while (bree.config.jobs.some((j) => j.name === jobName)) {
+      jobName = `${baseName}(${index++})`;
+    }
     await bree.add({
-      name: `regen-${newApp.name}`,
+      name: jobName,
       path: path.join(__dirname, '../jobs/regenerateTokensWorker.js'),
       timeout: interval,
       interval: interval,
@@ -128,12 +134,12 @@ router.post('/register', async (req, res) => {
         }
       }
     });
-    await bree.start(`regen-${newApp.name}`);
-    console.log("tes N");
+    console.log(`Bree a démarré un nouveau job : ${jobName}`);
+    await bree.start(jobName);
     res.status(201).send({ message: 'App registered', apiKey });
   } catch (err) {
     console.log(err);
-    res.status(500).send({ error: 'Server error' });
+    res.status(500).send({ error: 'Server error',detail:err });
   }
 });
 

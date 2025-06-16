@@ -124,6 +124,8 @@ router.get('/:userId',validateApiKey, async (req, res) => {
  *             properties:
  *               amount:
  *                 type: number
+ *                 min: 0
+ *                 example: 1
  *     responses:
  *       200:
  *         description: Confirmation de l'ajout de tokens
@@ -138,7 +140,7 @@ router.post('/:userId/add',validateApiKey, async (req, res) => {
   const { amount } = req.body;
   try {
     const appData = req.appData;
-    if (typeof amount !== 'number' || amount <= 0) {
+    if (typeof amount !== 'number' || amount < 0) {
       return res.status(400).send({ error: 'amount doit être un nombre positif' });
     }
     let user = await UserToken.findOne({ userId: req.params.userId, linkedApp: appData.name });
@@ -174,6 +176,8 @@ router.post('/:userId/add',validateApiKey, async (req, res) => {
  *             properties:
  *               amount:
  *                 type: number
+ *                 min: 0
+ *                 example: 1
  *     responses:
  *       200:
  *         description: Confirmation de l'enlevement de tokens
@@ -188,7 +192,7 @@ router.post('/:userId/subtract',validateApiKey, async (req, res) => {
   const { amount } = req.body;
   const appData = req.appData;
   try {
-    if (typeof amount !== 'number' || amount <= 0) {
+    if (typeof amount !== 'number' || amount < 0) {
       return res.status(400).send({ error: 'amount doit être un nombre positif' });
     }
     let user = await UserToken.findOne({ userId: req.params.userId, linkedApp: appData.name  });
@@ -231,7 +235,7 @@ router.post('/:userId/subtract',validateApiKey, async (req, res) => {
  *               amount:
  *                 type: integer
  *                 description: Nombre de tokens à ajouter à chaque utilisateur (défaut = 1).
- *                 minimum: 1
+ *                 minimum: 0
  *                 example: 3
  *     responses:
  *       200:
@@ -255,7 +259,7 @@ router.post('/regenerate', requireAdminApiKey, async (req, res) => {
   try{
     const { appName, amount = 1 } = req.body;
     if (!appName) return res.status(400).json({ error: 'appName is required' });
-    if (amount < 1) return res.status(400).json({ error: 'amount must be >= 1' });
+    if (amount < 0) return res.status(400).json({ error: 'amount must be >= 0' });
 
     const appData = await App.findOne({ name: appName }).exec();
     if (!appData) return res.status(404).json({ error: 'App not found' });
